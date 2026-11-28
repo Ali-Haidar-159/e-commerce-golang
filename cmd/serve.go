@@ -6,7 +6,6 @@ import (
 
 	"ali.com/market/middlewares"
 	"ali.com/market/router"
-	"ali.com/market/utils"
 )
 
 func getPort() string {
@@ -20,20 +19,20 @@ func Serve() {
 	// create the router
 	productMux := http.NewServeMux()
 
-	// CORS and preflight handle
 	middlewareManager := middlewares.NewMiddleware()
-	middlewareManager.Use(middlewares.Logger, middlewares.Test)
+	middlewareManager.Use(middlewares.Logger, middlewares.Test, middlewares.CORS_and_Preflight_Handler)
 
 	// request-response cycle
 	router.ProductRouter(productMux, middlewareManager)
 
-	// attach the global router with server
-	handler := utils.GlobalRouter(productMux)
+	//CORS_and_Preflight_Handler(Test(Logger(productMux)))
+	// req -> CORS_and_Preflight_Handler -> Test -> Logger -> productMux
+	wrappedHandler := middlewareManager.WrapMux(productMux)
 
 	// create the server obj
 	server := &http.Server{
 		Addr:    getPort(),
-		Handler: handler,
+		Handler: wrappedHandler,
 	}
 
 	// run the server

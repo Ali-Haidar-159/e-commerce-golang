@@ -1,8 +1,11 @@
-package utils
+package middlewares
 
-import "net/http"
+import (
+	"fmt"
+	"net/http"
+)
 
-func GlobalRouter(mux *http.ServeMux) http.Handler {
+func CORS_and_Preflight_Handler(next http.Handler) http.Handler {
 
 	handleAllReq := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
@@ -15,7 +18,12 @@ func GlobalRouter(mux *http.ServeMux) http.Handler {
 			return
 		}
 
-		mux.ServeHTTP(w, r)
+		fmt.Println("I am from cors handler - start")
+
+		next.ServeHTTP(w, r)
+
+		fmt.Println("I am from cors handler - end")
+
 	}
 
 	handler := http.HandlerFunc(handleAllReq)

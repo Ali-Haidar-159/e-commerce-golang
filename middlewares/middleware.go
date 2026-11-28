@@ -24,6 +24,20 @@ func (m *Middleware) With(next http.Handler, extraMiddlewares ...MiddlewareType)
 	// 	n = m.MiddlewareList[i](n)
 	// }
 
+	// for _, item := range m.MiddlewareList {
+	// 	n = item(n)
+	// }
+
+	return n
+}
+
+func (m *Middleware) WrapMux(next http.Handler, extraMiddlewares ...MiddlewareType) http.Handler {
+	n := next
+
+	// for i := len(m.MiddlewareList) - 1; i >= 0; i-- {
+	// 	n = m.MiddlewareList[i](n)
+	// }
+
 	for _, item := range m.MiddlewareList {
 		n = item(n)
 	}
